@@ -70,10 +70,10 @@ const CIR = new Set(['nun','lɔ','la','na','andɛ','ainman','anan','bi','sini','
 function analyser(lg, ph){
   const mande = ['Dioula','Malinké','Yacouba','Gouro'].includes(lg);
   const sch = mande ? 'Mandé : S - AUX - O - V - (X)' : 'Kwa / Gour / Krou : S - (AUX) - V - O - (Postp.)';
-  const DET = new Set(['min','wɔ','i','e','amun','be','kun','nga','sɔ','klaa','n ka','i ka','a ka','an ka','aw ka','u ka','kelen','bɛɛ','mìi','mùu','nìngìn','bɛ̀ɛ','nà','bɔ̀lɔ']);
-  const ADJ = new Set(['kpa','fɛ','kpli','kaan','kɛklɛ','bɛtɛ','tɛnndɛn','kpe','ufue','blɛ','kɔkɔlɛ','ɲuman','gɛlɛn','belebele','fitini','gbɛ','fin','wulen','kura','kɔrɔ','kà nyì','kà gɛ̀lɛn','yú','kpɔ̀']);
+  const DET = new Set(['min','wɔ','i','e','amun','be','kun','nga','sɔ','klaa','kelen','bɛɛ','mìi','mùu','nìngìn','bɛ̀ɛ','nà','bɔ̀lɔ']);
+  const ADJ = new Set(['kpa','fɛ','kpli','kaan','kɛklɛ','bɛtɛ','tɛnndɛn','kpe','ufue','blɛ','kɔkɔlɛ','ɲuman','gɛlɛn','belebele','fitini','gbɛ','fin','wulen','kura','kɔrɔ','yú','kpɔ̀']);
   const CONJ = new Set(['sɛ','kɛ','naan','afin','barisa','ni','walasa','hali','tuma']);
-  let h = `<div style="color:#A5B4FC;font-weight:bold;margin-bottom:6px;">🧬 Syntaxe (${sch})</div>`;
+  let h = `<div style="color:#A5B4FC;font-weight:bold;margin-bottom:6px;">🧬 Nature & Fonction (${sch})</div>`;
   const mots = ph.replace(/[?,!.]/g,'').split(/\s+/).filter(Boolean);
   mots.forEach((m, i) => {
     let low = m.toLowerCase(), nat = 'Nom commun', fonc = 'Complément d’objet', c = 't-obj';
@@ -86,7 +86,7 @@ function analyser(lg, ph){
     else if (CONJ.has(low)) { nat = 'Conjonction'; fonc = 'Connecteur logique'; c = 't-aux'; }
     else if (CIR.has(low)) { nat = ['nun','lɔ','la','na','su'].includes(low) ? 'Postposition' : 'Adverbe'; fonc = 'Circ. Lieu / Temps'; c = 't-cir'; }
     else if (/^[A-ZÀÂÉÈÊÎÔÙÛ]/.test(m) && i > 0) { nat = 'Nom propre'; fonc = 'Circ. de lieu'; c = 't-cir'; }
-    h += `<span class="tok ${c}" style="text-align:center;min-width:85px"><b>${nat}</b><span style="font-size:14px;font-weight:bold;color:#fff">${m}</span><i style="display:block;font-size:10px;color:#94A3B8;font-style:normal;margin-top:2px">➔ ${fonc}</i></span>`;
+    h += `<span class="tok ${c}" style="text-align:center;min-width:95px;vertical-align:top"><b>${nat}</b><span style="display:block;font-size:15px;font-weight:bold;color:#fff;margin:2px 0">${m}</span><span style="display:block;font-size:11px;color:#FACC15;border-top:1px solid #334155;padding-top:2px">➔ ${fonc}</span></span>`;
   });
   return h;
 }
