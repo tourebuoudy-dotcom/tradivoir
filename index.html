@@ -78,7 +78,27 @@ function analyser(lg, ph){
   });
   return h;
 }
-function togM(id, lg, txt){const el=document.getElementById(id);if(el.style.display==='block'){el.style.display='none';return;}el.innerHTML=analyser(lg,txt);el.style.display='block';}
+
+function analyserMorphoPhonetique(lg, ph) {
+  let clean = ph.replace(/[?,!.]/g, '').trim();
+  let mots = clean.split(/\s+/).filter(Boolean);
+  let api = clean.toLowerCase()
+    .replace(/kp/g, 'k͡p').replace(/gb/g, 'ɡ͡b').replace(/ŋm/g, 'ŋ͡m')
+    .replace(/ny|ɲ/g, 'ɲ').replace(/ng|ŋ/g, 'ŋ')
+    .replace(/an|ɛn/g, 'ɑ̃').replace(/in/g, 'ɛ̃').replace(/on|ɔn/g, 'ɔ̃').replace(/un/g, 'ũ')
+    .replace(/j/g, 'ɟ').replace(/c/g, 'tʃ');
+  let syll = mots.map(m => m.replace(/([aeiouɛɔàáâèéêìíîòóôùúû]+[nŋm]?)(?=[^aeiouɛɔàáâèéêìíîòóôùúû])/gi, '$1·').replace(/·$/, '')).join(' | ');
+  let tr = [];
+  if (/kp|gb|ŋm/i.test(clean)) tr.push('Labio-vélaires [k͡p/ɡ͡b]');
+  if (/[ɛɔ]/i.test(clean)) tr.push('Harmonie vocalique (-ATR)');
+  if (/(an|in|on|un|ɛn|ɔn|ɲ|ŋ)/i.test(clean)) tr.push('Nasalisation');
+  if (/[’']/.test(clean)) tr.push('Élision morphophonémique');
+  if (/[àèìòù]/.test(clean)) tr.push('Ton bas (`)');
+  if (/[áéíóú]/.test(clean)) tr.push('Ton haut (´)');
+  if (tr.length === 0) tr.push('Structure syllabique ouverte (CV)');
+  return `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #334155;"><div style="color:#34D399;font-weight:bold;margin-bottom:4px;">🔊 Analyse Morphophonétique</div><div style="color:#E2E8F0;margin-bottom:3px;"><b>API :</b> [${api}]</div><div style="color:#CBD5E1;margin-bottom:4px;"><b>Syllabes :</b> ${syll}</div><div>${tr.map(t => `<span style="display:inline-block;background:#1E293B;color:#FACC15;border:1px solid #475569;border-radius:4px;padding:2px 6px;font-size:11px;margin:2px;">${t}</span>`).join('')}</div></div>`;
+}
+function togM(id, lg, txt){const el=document.getElementById(id);if(el.style.display==='block'){el.style.display='none';return;}el.innerHTML=analyser(lg,txt)+analyserMorphoPhonetique(lg,txt);el.style.display='block';}
 function par(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t.replace(/ɔ/g,'o').replace(/ɛ/g,'è').replace(/ɲ/g,'gn').replace(/ŋ/g,'ng'));u.lang='fr-FR';u.rate=0.92;speechSynthesis.speak(u)}
 function waShare(l,loc,fr){let txt=encodeURIComponent(`🇨🇮 *TradIvoir Pro (${l})*\n• *${loc}* = ${fr}`);window.open(`https://wa.me{txt}`,'_blank')}
 function card(x,lg){
