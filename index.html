@@ -18,6 +18,9 @@ button{border:none;border-radius:10px;padding:12px;font-weight:bold;cursor:point
 .tok{display:inline-block;margin:3px;padding:4px 8px;border-radius:6px;background:#1E293B;border:1px solid #334155}
 .tok b{display:block;font-size:10px;text-transform:uppercase}
 .t-suj b{color:#38BDF8}.t-aux b{color:#FACC15}.t-vrb b{color:#22D3EE}.t-obj b{color:#F472B6}.t-cir b{color:#34D399}
+.alpha-bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;justify-content:center}
+.alpha-btn{background:#1E293B;color:#94A3B8;border:1px solid #334155;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:bold;cursor:pointer}
+.alpha-btn.act{background:#F97316;color:#fff;border-color:#F97316}
 .card{background:#1E293B;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #334155}
 .tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:bold;background:#0F172A}
 .c-Mot{color:#38BDF8}.c-Verbe{color:#22D3EE}.c-Adjectif{color:#F472B6}.c-Déterminant{color:#CBD5E1}.c-Expression{color:#FACC15}.c-Phrase_simple{color:#34D399}.c-Phrase_complexe{color:#FB923C}.c-Phrase{color:#C084FC}
@@ -45,6 +48,7 @@ nav button.act{color:#F97316}.hid{display:none}
       </select>
     </div>
     <input id="id" placeholder="Filtrer dans le lexique..." oninput="dico()">
+    <div class="alpha-bar" id="alpha-bar"></div>
     <div id="rd"></div>
   </div>
   <div id="t-quiz" class="hid">
@@ -121,7 +125,24 @@ function card(x,lg){
 function tab(n,b){['trad','dico','quiz'].forEach(x=>document.getElementById('t-'+x).classList.add('hid'));document.getElementById('t-'+n).classList.remove('hid');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('act'));b.classList.add('act')}
 function inv(){si=!si;document.getElementById('bs').textContent=si?'FR ➔ Locale':'Locale ➔ FR';rech()}
 function rech(){let l=document.getElementById('l-t').value,q=document.getElementById('it').value.toLowerCase().trim();document.getElementById('rt').innerHTML=q?DB[l].filter(x=>(si?x.f:x.l).toLowerCase().includes(q)).slice(0,40).map(x=>card(x,l)).join(''):'<div class="fr" style="text-align:center;margin-top:30px">Recherchez parmi '+DB[l].length+' entrées en '+l+'.</div>'}
-function dico(){let l=document.getElementById('l-d').value,c=document.getElementById('c-d').value,q=document.getElementById('id').value.toLowerCase().trim();document.getElementById('rd').innerHTML=DB[l].filter(x=>(!c||x.c===c)&&(!q||x.l.toLowerCase().includes(q)||x.f.toLowerCase().includes(q))).slice(0,100).map(x=>card(x,l)).join('')}
+let letAct='';
+const LETTRES=['Tous','A','B','C','D','E','Ɛ','F','G','H','I','J','K','L','M','N','Ɲ','Ŋ','O','Ɔ','P','R','S','T','U','V','W','Y','Z'];
+const ab=document.getElementById('alpha-bar');
+if(ab){
+  LETTRES.forEach(lt=>{
+    let b=document.createElement('button');
+    b.className='alpha-btn'+(lt==='Tous'?' act':'');
+    b.textContent=lt;
+    b.onclick=()=>{
+      letAct=(lt==='Tous'?'':lt.toLowerCase());
+      document.querySelectorAll('.alpha-btn').forEach(x=>x.classList.remove('act'));
+      b.classList.add('act');
+      dico();
+    };
+    ab.appendChild(b);
+  });
+}
+function dico(){let l=document.getElementById('l-d').value,c=document.getElementById('c-d').value,q=document.getElementById('id').value.toLowerCase().trim();document.getElementById('rd').innerHTML=DB[l].filter(x=>{let norm=x.l.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();let okL=!letAct||x.l.toLowerCase().startsWith(letAct)||norm.startsWith(letAct);return okL&&(!c||x.c===c)&&(!q||x.l.toLowerCase().includes(q)||x.f.toLowerCase().includes(q))}).slice(0,150).map(x=>card(x,l)).join('')}
 function qNext(){let l=document.getElementById('l-q').value,p=DB[l],o=document.getElementById('qo');document.getElementById('qf').textContent='';if(p.length<4)return;let c=p[Math.floor(Math.random()*p.length)];document.getElementById('qc').textContent=l+' • '+c.c;document.getElementById('qt').textContent='Que signifie « '+c.l+' » ?';let ch=[c.f];while(ch.length<4){let r=p[Math.floor(Math.random()*p.length)].f;if(!ch.includes(r))ch.push(r)}ch.sort(()=>Math.random()-.5);o.innerHTML='';ch.forEach(r=>{let b=document.createElement('button');b.className='b-sl';b.style.cssText='width:100%;margin-bottom:8px;text-align:left;color:#fff;padding:13px';b.textContent=r;b.onclick=()=>{tq++;document.querySelectorAll('#qo button').forEach(x=>x.disabled=true);if(r===c.f){sc++;b.style.background='#10B981';document.getElementById('qf').innerHTML='<span style="color:#10B981">✅ Bonne réponse !</span>'}else{b.style.background='#EF4444';document.getElementById('qf').innerHTML='<span style="color:#EF4444">❌ Réponse : '+c.f+'</span>'}document.getElementById('sc').textContent=sc+' / '+tq;par(c.l)};o.appendChild(b)})}
 rech();dico();qNext();
 </script></body></html>
